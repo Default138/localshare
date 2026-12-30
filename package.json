@@ -30,7 +30,9 @@
     "files": [
       "**/*",
       "!.data/**/*",
+      "!mobile/**/*",
       "!android/**/*",
+      "!capacitor.config.json",
       "!generate-icon.js"
     ],
     "win": {

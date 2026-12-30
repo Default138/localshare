@@ -1,0 +1,9 @@
+{
+  "appId": "com.localshare.app",
+  "appName": "LocalShare",
+  "webDir": "mobile",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}

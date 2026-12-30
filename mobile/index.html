@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LocalShare</title>
+  <style>
+    :root {
+      --bg: #09061a;
+      --surface: #141036;
+      --input-bg: #0c0924;
+      --border: rgba(139, 168, 255, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --grad: linear-gradient(135deg, #2d22a6 0%, #1b78ff 100%);
+      --danger: #fca5a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(45, 34, 166, 0.45), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(27, 120, 255, 0.3), transparent 50%),
+        var(--bg);
+      color: var(--text);
+      font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: min(100%, 400px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: var(--grad);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .sub {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 1rem;
+    }
+
+    .hint {
+      margin: 8px 0 16px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--grad);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+    }
+
+    .error {
+      min-height: 20px;
+      margin: 10px 0 0;
+      color: var(--danger);
+      font-size: 0.84rem;
+    }
+
+    .recent-wrap {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .recent-title {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .recent-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="header">
+      <div class="logo">LS</div>
+      <div>
+        <h1>LocalShare</h1>
+        <p class="sub">Conecte-se ao seu PC na mesma rede Wi-Fi</p>
+      </div>
+    </div>
+
+    <label for="serverInput">Endereço IP do computador</label>
+    <input id="serverInput" type="text" inputmode="url" autocomplete="off" placeholder="Ex.: 192.168.1.112">
+    <p class="hint">Abra o LocalShare no PC e digite o IP exibido abaixo do QR Code (a porta 53317 é preenchida automaticamente).</p>
+
+    <button id="connectBtn" class="btn" type="button">Conectar ao PC</button>
+    <p id="errorMsg" class="error"></p>
+
+    <div id="recentWrap" class="recent-wrap" hidden>
+      <p class="recent-title">Conexões recentes</p>
+      <div id="recentList" class="recent-list"></div>
+    </div>
+  </main>
+
+  <script>
+    const input = document.getElementById('serverInput');
+    const connectBtn = document.getElementById('connectBtn');
+    const errorMsg = document.getElementById('errorMsg');
+    const recentWrap = document.getElementById('recentWrap');
+    const recentList = document.getElementById('recentList');
+
+    const STORAGE_KEY = 'ls_mobile_recent';
+
+    function getRecent() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecent(url) {
+      const list = [url, ...getRecent().filter((item) => item !== url)].slice(0, 4);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function normalizeUrl(raw) {
+      let val = String(raw || '').trim();
+      if (!val) return '';
+      if (!/^https?:\/\//i.test(val)) {
+        val = 'http://' + val;
+      }
+      try {
+        const parsed = new URL(val);
+        if (!parsed.port) {
+          parsed.port = '53317';
+        }
+        return parsed.origin;
+      } catch {
+        return '';
+      }
+    }
+
+    async function connectTo(raw) {
+      const targetUrl = normalizeUrl(raw);
+      errorMsg.textContent = '';
+
+      if (!targetUrl) {
+        errorMsg.textContent = 'Digite um endereço IP válido (ex.: 192.168.1.112).';
+        return;
+      }
+
+      connectBtn.disabled = true;
+      connectBtn.textContent = 'Conectando...';
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        const res = await fetch(`${targetUrl}/api/status`, { signal: controller.signal });
+        clearTimeout(timer);
+
+        if (!res.ok) throw new Error('status');
+        saveRecent(targetUrl);
+        window.location.href = targetUrl;
+      } catch {
+        connectBtn.disabled = false;
+        connectBtn.textContent = 'Conectar ao PC';
+        errorMsg.textContent = `Não foi possível alcançar ${targetUrl}. Verifique se o PC e o celular estão no mesmo Wi-Fi e se o LocalShare está aberto.`;
+      }
+    }
+
+    function renderRecent() {
+      const list = getRecent();
+      if (!list.length) {
+        recentWrap.hidden = true;
+        return;
+      }
+      recentWrap.hidden = false;
+      input.value = list[0].replace(/^http:\/\//i, '').replace(/:53317$/, '');
+      recentList.innerHTML = '';
+      list.forEach((url) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'recent-btn';
+        btn.textContent = url;
+        btn.onclick = () => connectTo(url);
+        recentList.appendChild(btn);
+      });
+    }
+
+    connectBtn.onclick = () => connectTo(input.value);
+    input.onkeydown = (e) => {
+      if (e.key === 'Enter') connectTo(input.value);
+    };
+
+    renderRecent();
+  </script>
+</body>
+</html>

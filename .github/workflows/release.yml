@@ -94,6 +94,11 @@ jobs:
       - name: Baixar codigo
         uses: actions/checkout@v4
 
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
@@ -103,20 +108,33 @@ jobs:
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Compilar APK (se pasta android existir)
+      - name: Instalar Capacitor e gerar projeto Android
         run: |
-          if [ -f "android/gradlew" ]; then
-            chmod +x android/gradlew
-            cd android
-            ./gradlew assembleDebug --no-daemon
-            mkdir -p ../dist-android
-            cp app/build/outputs/apk/debug/app-debug.apk ../dist-android/LocalShare-${{ inputs.version }}.apk
-          else
-            echo "Pasta android/ ainda nao criada; pulando APK neste build."
-          fi
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap add android
+          npx cap sync android
+
+      - name: Liberar trafego HTTP na rede local
+        run: |
+          node -e '
+          const fs = require("fs");
+          const p = "android/app/src/main/AndroidManifest.xml";
+          let xml = fs.readFileSync(p, "utf8");
+          if (!xml.includes("usesCleartextTraffic")) {
+            xml = xml.replace("<application", "<application android:usesCleartextTraffic=\"true\"");
+            fs.writeFileSync(p, xml, "utf8");
+          }
+          '
+
+      - name: Compilar APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          mkdir -p ../dist-android
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist-android/LocalShare-${{ inputs.version }}.apk
 
       - name: Enviar artefato Android
-        if: hashFiles('android/gradlew') != ''
         uses: actions/upload-artifact@v4
         with:
           name: android-apk
