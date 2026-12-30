@@ -21,6 +21,10 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     html, body {
       margin: 0;
       min-height: 100dvh;
@@ -48,7 +52,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .logo {
@@ -75,6 +79,51 @@
       font-size: 0.85rem;
     }
 
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--grad);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: rgba(27, 120, 255, 0.16);
+      border: 1px solid rgba(94, 162, 255, 0.4);
+      color: #e2e8f0;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 14px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
     label {
       display: block;
       font-size: 0.86rem;
@@ -94,25 +143,9 @@
     }
 
     .hint {
-      margin: 8px 0 16px;
+      margin: 8px 0 14px;
       color: var(--muted);
       font-size: 0.8rem;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 13px 16px;
-      border: none;
-      border-radius: 12px;
-      background: var(--grad);
-      color: #fff;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
     }
 
     .error {
@@ -123,7 +156,7 @@
     }
 
     .recent-wrap {
-      margin-top: 18px;
+      margin-top: 16px;
       padding-top: 14px;
       border-top: 1px solid var(--border);
     }
@@ -152,6 +185,75 @@
       font-size: 0.86rem;
       cursor: pointer;
     }
+
+    /* OVERLAY DA CÂMERA */
+    .scanner-modal {
+      position: fixed;
+      inset: 0;
+      background: #050312;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    }
+
+    .scanner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .scanner-top strong {
+      font-size: 1.05rem;
+    }
+
+    .scanner-close {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .scanner-view {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      aspect-ratio: 1 / 1;
+      margin: auto;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(94, 162, 255, 0.65);
+      background: #000;
+    }
+
+    #scannerVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .scanner-frame {
+      position: absolute;
+      inset: 14%;
+      border: 3px solid #60a5fa;
+      border-radius: 16px;
+      box-shadow: 0 0 0 9999px rgba(5, 3, 18, 0.42);
+      pointer-events: none;
+    }
+
+    .scanner-tip {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: 0;
+    }
   </style>
 </head>
 <body>
@@ -164,11 +266,24 @@
       </div>
     </div>
 
+    <button id="scanQrBtn" class="btn" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+        <path d="M14 14h3v3h-3z"></path>
+        <path d="M17 17h4v4h-4z"></path>
+      </svg>
+      <span>Escanear QR Code do PC</span>
+    </button>
+
+    <div class="divider">ou digite o IP</div>
+
     <label for="serverInput">Endereço IP do computador</label>
     <input id="serverInput" type="text" inputmode="url" autocomplete="off" placeholder="Ex.: 192.168.1.112">
-    <p class="hint">Abra o LocalShare no PC e digite o IP exibido abaixo do QR Code (a porta 53317 é preenchida automaticamente).</p>
+    <p class="hint">A porta 53317 é preenchida automaticamente.</p>
 
-    <button id="connectBtn" class="btn" type="button">Conectar ao PC</button>
+    <button id="connectBtn" class="btn btn-secondary" type="button">Conectar ao PC</button>
     <p id="errorMsg" class="error"></p>
 
     <div id="recentWrap" class="recent-wrap" hidden>
@@ -177,14 +292,40 @@
     </div>
   </main>
 
+  <!-- MODAL DO LEITOR DE QR CODE -->
+  <div id="scannerModal" class="scanner-modal" hidden>
+    <div class="scanner-top">
+      <strong>Aponte para o QR Code do PC</strong>
+      <button id="closeScannerBtn" class="scanner-close" type="button">Fechar</button>
+    </div>
+
+    <div class="scanner-view">
+      <video id="scannerVideo" playsinline muted autoplay></video>
+      <div class="scanner-frame"></div>
+    </div>
+
+    <p id="scannerTip" class="scanner-tip">Mantenha o QR Code dentro do quadrado azul.</p>
+    <canvas id="scannerCanvas" hidden></canvas>
+  </div>
+
+  <script src="jsQR.js"></script>
   <script>
     const input = document.getElementById('serverInput');
     const connectBtn = document.getElementById('connectBtn');
+    const scanQrBtn = document.getElementById('scanQrBtn');
     const errorMsg = document.getElementById('errorMsg');
     const recentWrap = document.getElementById('recentWrap');
     const recentList = document.getElementById('recentList');
 
+    const scannerModal = document.getElementById('scannerModal');
+    const closeScannerBtn = document.getElementById('closeScannerBtn');
+    const scannerVideo = document.getElementById('scannerVideo');
+    const scannerCanvas = document.getElementById('scannerCanvas');
+    const scannerTip = document.getElementById('scannerTip');
+
     const STORAGE_KEY = 'ls_mobile_recent';
+    let mediaStream = null;
+    let scanFrameId = null;
 
     function getRecent() {
       try {
@@ -263,6 +404,77 @@
       });
     }
 
+    // ==================== LEITOR DE QR CODE ====================
+    function stopScanner() {
+      if (scanFrameId) {
+        cancelAnimationFrame(scanFrameId);
+        scanFrameId = null;
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((track) => track.stop());
+        mediaStream = null;
+      }
+      scannerVideo.srcObject = null;
+      scannerModal.hidden = true;
+    }
+
+    async function startScanner() {
+      errorMsg.textContent = '';
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        errorMsg.textContent = 'Câmera indisponível neste aparelho.';
+        return;
+      }
+
+      if (typeof window.jsQR !== 'function') {
+        errorMsg.textContent = 'Leitor de QR Code não carregado neste build.';
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+
+        scannerVideo.srcObject = mediaStream;
+        scannerModal.hidden = false;
+        scannerTip.textContent = 'Mantenha o QR Code dentro do quadrado azul.';
+        await scannerVideo.play();
+
+        const ctx = scannerCanvas.getContext('2d', { willReadFrequently: true });
+
+        const tick = () => {
+          if (!mediaStream) return;
+          if (scannerVideo.readyState === scannerVideo.HAVE_ENOUGH_DATA) {
+            scannerCanvas.width = scannerVideo.videoWidth;
+            scannerCanvas.height = scannerVideo.videoHeight;
+            ctx.drawImage(scannerVideo, 0, 0, scannerCanvas.width, scannerCanvas.height);
+            const imgData = ctx.getImageData(0, 0, scannerCanvas.width, scannerCanvas.height);
+            const code = window.jsQR(imgData.data, imgData.width, imgData.height, {
+              inversionAttempts: 'dontInvert'
+            });
+
+            if (code && code.data) {
+              const scanned = code.data.trim();
+              stopScanner();
+              input.value = scanned;
+              connectTo(scanned);
+              return;
+            }
+          }
+          scanFrameId = requestAnimationFrame(tick);
+        };
+
+        scanFrameId = requestAnimationFrame(tick);
+      } catch {
+        stopScanner();
+        errorMsg.textContent = 'Permissão de câmera negada ou câmera ocupada. Autorize a câmera nas configurações do Android.';
+      }
+    }
+
+    scanQrBtn.onclick = startScanner;
+    closeScannerBtn.onclick = stopScanner;
     connectBtn.onclick = () => connectTo(input.value);
     input.onkeydown = (e) => {
       if (e.key === 'Enter') connectTo(input.value);

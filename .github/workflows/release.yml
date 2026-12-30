@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Versao da Release (ex: v1.0.0)'
+        description: 'Versao da Release (ex: v1.0.1)'
         required: true
-        default: 'v1.0.0'
+        default: 'v1.0.1'
 
 permissions:
   contents: write
@@ -105,13 +105,26 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Instalar Capacitor e gerar projeto Android
+      - name: Gerar icone (icon.png)
         run: |
-          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          if [ ! -f "icon.png" ] && [ -f "generate-icon.js" ]; then
+            node generate-icon.js
+          fi
+
+      - name: Instalar Capacitor, jsQR e gerar projeto Android
+        run: |
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 jsqr
+          cp node_modules/jsqr/dist/jsQR.js mobile/jsQR.js
           npx cap add android
           npx cap sync android
 
-      - name: Liberar trafego HTTP na rede local
+      - name: Aplicar icone oficial no Android
+        run: |
+          mkdir -p assets
+          cp icon.png assets/icon.png
+          npx --yes @capacitor/assets generate --android
+
+      - name: Liberar HTTP local e permissao de camera
         run: |
           node -e '
           const fs = require("fs");
@@ -119,8 +132,11 @@ jobs:
           let xml = fs.readFileSync(p, "utf8");
           if (!xml.includes("usesCleartextTraffic")) {
             xml = xml.replace("<application", "<application android:usesCleartextTraffic=\"true\"");
-            fs.writeFileSync(p, xml, "utf8");
           }
+          if (!xml.includes("android.permission.CAMERA")) {
+            xml = xml.replace("<application", "<uses-permission android:name=\"android.permission.CAMERA\" />\n    <application");
+          }
+          fs.writeFileSync(p, xml, "utf8");
           '
 
       - name: Compilar APK
