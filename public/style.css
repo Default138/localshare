@@ -125,17 +125,12 @@ body {
   padding: 0 4px;
 }
 
-.brand-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  color: #ffffff;
-  background: var(--grad);
-  box-shadow: var(--primary-shadow);
+.brand-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
   flex-shrink: 0;
+  box-shadow: var(--primary-shadow);
 }
 
 .brand-text {
@@ -298,6 +293,31 @@ body {
   font-size: 0.92rem;
 }
 
+/* BANNER DE ATUALIZAÇÃO */
+.update-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: var(--live-bg);
+  border: 1px solid var(--live-border);
+}
+
+.update-banner-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.update-banner-info span {
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
 /* CARDS E BOTÕES */
 .card {
   background: var(--surface);
@@ -330,6 +350,11 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .btn-primary,
 .btn-secondary,
 .btn-ghost,
@@ -341,6 +366,17 @@ button {
   border: 1px solid transparent;
   color: var(--btn-text);
   transition: 0.15s ease;
+}
+
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.btn-compact {
+  padding: 6px 12px;
+  font-size: 0.82rem;
 }
 
 .btn-primary {
@@ -404,10 +440,18 @@ button {
 
 .live-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 10px;
   margin-bottom: 8px;
   font-size: 0.9rem;
+}
+
+.live-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .progress-track {
@@ -427,6 +471,13 @@ button {
 .receive-grid {
   display: grid;
   grid-template-columns: 320px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.devices-column {
+  display: flex;
+  flex-direction: column;
   gap: 18px;
 }
 
@@ -500,6 +551,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   padding: 13px 15px;
   border-radius: 14px;
   background: var(--surface-subtle);
@@ -509,6 +561,7 @@ button {
 .device-meta {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .device-meta small {
@@ -628,7 +681,7 @@ textarea {
   resize: vertical;
 }
 
-/* HISTÓRICO */
+/* HISTÓRICO + MINIATURAS + CHECKBOX */
 .search-bar {
   margin-bottom: 14px;
 }
@@ -652,9 +705,35 @@ textarea {
   box-shadow: var(--shadow-card);
 }
 
+.history-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.history-check {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-icon);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.history-thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  flex-shrink: 0;
+}
+
 .history-info {
   flex: 1;
-  min-width: 200px;
+  min-width: 180px;
 }
 
 .history-name {
@@ -682,6 +761,7 @@ textarea {
 .row-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 

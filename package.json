@@ -1,13 +1,18 @@
 {
   "name": "localshare",
-  "version": "0.1.0",
+  "version": "0.2.0-beta",
   "description": "Compartilhamento de arquivos na rede local sem nuvem",
-  "author": "LocalShare",
+  "author": "Default138",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Default138/localshare.git"
+  },
   "main": "main.js",
   "scripts": {
+    "icon": "node generate-icon.js",
     "start": "electron .",
     "server": "node server.js",
-    "dist": "electron-builder --win"
+    "dist": "node generate-icon.js && electron-builder --win"
   },
   "dependencies": {
     "express": "^4.21.2",
@@ -24,9 +29,11 @@
     "productName": "LocalShare",
     "files": [
       "**/*",
-      "!.data/**/*"
+      "!.data/**/*",
+      "!generate-icon.js"
     ],
     "win": {
+      "icon": "icon.png",
       "target": [
         {
           "target": "nsis",

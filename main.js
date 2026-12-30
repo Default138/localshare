@@ -60,7 +60,7 @@ async function createApp() {
   const iconPath = path.join(__dirname, 'icon.png');
   mainWindow = new BrowserWindow({
     width: 1100,
-    height: 740,
+    height: 750,
     minWidth: 820,
     minHeight: 580,
     title: 'LocalShare',
@@ -72,6 +72,14 @@ async function createApp() {
       contextIsolation: true,
       nodeIntegration: false
     }
+  });
+
+  // Abre links externos (GitHub Releases ou outros PCs descobertos na rede) no navegador padrão
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) {
+      shell.openExternal(url);
+    }
+    return { action: 'deny' };
   });
 
   mainWindow.loadURL(`http://127.0.0.1:${serverInstance.port}`);

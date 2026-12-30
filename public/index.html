@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>LocalShare</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-icon">LS</div>
+        <img src="icon.svg" class="brand-logo" alt="LocalShare">
         <div class="brand-text">
           <h1>LocalShare</h1>
           <span id="hostBadge" class="badge">Rede Local</span>
@@ -73,11 +74,26 @@
     </aside>
 
     <main class="content">
-      <!-- Barra de transferência em tempo real -->
+      <!-- Aviso de nova versão no GitHub -->
+      <section id="updateBanner" class="update-banner" hidden>
+        <div class="update-banner-info">
+          <strong id="updateBannerText">Nova versão disponível!</strong>
+          <span>Baixe o instalador atualizado na página de Releases.</span>
+        </div>
+        <div class="row-actions">
+          <a id="updateBannerLink" class="btn-small link-btn" href="https://github.com/Default138/localshare/releases" target="_blank" rel="noopener">Baixar atualização</a>
+          <button id="dismissUpdateBtn" class="btn-ghost btn-compact" type="button">Fechar</button>
+        </div>
+      </section>
+
+      <!-- Barra de transferência em tempo real com Cancelar -->
       <section id="liveTransfer" class="live-card" hidden>
         <div class="live-header">
           <strong id="liveTitle">Transferindo...</strong>
-          <span id="liveStats">0%</span>
+          <div class="live-right">
+            <span id="liveStats">0%</span>
+            <button id="cancelTransferBtn" class="btn-danger-ghost btn-compact" type="button">Cancelar</button>
+          </div>
         </div>
         <div class="progress-track">
           <div id="liveBar" class="progress-fill" style="width: 0%"></div>
@@ -89,7 +105,7 @@
         <div class="page-head">
           <div>
             <h2>Receber e Conectar</h2>
-            <p>Escaneie o QR Code no celular conectado ao mesmo Wi-Fi.</p>
+            <p>Escaneie o QR Code no celular ou conecte-se a outros PCs no mesmo Wi-Fi.</p>
           </div>
           <button id="openFolderBtn" class="btn-secondary" type="button" hidden>Abrir pasta LocalShare</button>
         </div>
@@ -108,12 +124,22 @@
             <p id="lockNotice" class="lock-notice" hidden>🔒 Acesso protegido por senha</p>
           </div>
 
-          <div class="card devices-card">
-            <div class="card-title-row">
-              <h3>Dispositivos conectados</h3>
-              <span id="deviceCount" class="pill">0</span>
+          <div class="devices-column">
+            <div class="card devices-card">
+              <div class="card-title-row">
+                <h3>Conectados neste servidor</h3>
+                <span id="deviceCount" class="pill">0</span>
+              </div>
+              <div id="deviceList" class="device-list"></div>
             </div>
-            <div id="deviceList" class="device-list"></div>
+
+            <div class="card devices-card">
+              <div class="card-title-row">
+                <h3>Outros PCs com LocalShare na rede</h3>
+                <span id="peerCount" class="pill">0</span>
+              </div>
+              <div id="peerList" class="device-list"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -123,8 +149,9 @@
         <div class="page-head">
           <div>
             <h2>Enviar para a Rede</h2>
-            <p>Envie vários arquivos de uma vez ou compartilhe textos e links.</p>
+            <p id="targetSubtitle">Envie arquivos, pastas inteiras, textos ou links.</p>
           </div>
+          <button id="clearTargetBtn" class="btn-ghost btn-compact" type="button" hidden>Limpar destino</button>
         </div>
 
         <div class="quick-actions">
@@ -137,15 +164,12 @@
             <span>Fotos, vídeos, PDFs, ZIPs...</span>
           </button>
 
-          <button id="focusTextBtn" class="quick-card" type="button">
+          <button id="pickFolderBtn" class="quick-card" type="button">
             <svg class="quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="17" y1="10" x2="3" y2="10"></line>
-              <line x1="21" y1="6" x2="3" y2="6"></line>
-              <line x1="21" y1="14" x2="3" y2="14"></line>
-              <line x1="17" y1="18" x2="3" y2="18"></line>
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
             </svg>
-            <strong>Enviar Texto / Link</strong>
-            <span>Copie no outro aparelho</span>
+            <strong>Selecionar Pasta</strong>
+            <span>Mantém subpastas no destino</span>
           </button>
 
           <button id="pasteTextBtn" class="quick-card" type="button">
@@ -159,9 +183,10 @@
         </div>
 
         <input id="fileInput" type="file" multiple hidden>
+        <input id="folderInput" type="file" webkitdirectory directory multiple hidden>
 
         <div id="dropZone" class="drop-zone">
-          <p class="drop-title">Arraste seus arquivos aqui</p>
+          <p class="drop-title">Arraste seus arquivos ou pastas aqui</p>
           <p class="drop-sub">ou clique para escolher múltiplos arquivos na rede local</p>
         </div>
 
@@ -190,9 +215,12 @@
         <div class="page-head">
           <div>
             <h2>Histórico de Transferências</h2>
-            <p>Baixe arquivos enviados por outros aparelhos ou copie textos compartilhados.</p>
+            <p>Baixe arquivos enviados por outros aparelhos, gere um .ZIP ou copie textos.</p>
           </div>
-          <button id="clearHistoryBtn" class="btn-danger-ghost" type="button">Limpar lista</button>
+          <div class="row-actions">
+            <button id="downloadZipBtn" class="btn-secondary" type="button" disabled>Baixar selecionados (.ZIP)</button>
+            <button id="clearHistoryBtn" class="btn-danger-ghost" type="button">Limpar lista</button>
+          </div>
         </div>
 
         <div class="search-bar">
@@ -207,7 +235,7 @@
         <div class="page-head">
           <div>
             <h2>Configurações</h2>
-            <p>Personalize o nome do dispositivo, a aparência e a proteção por senha.</p>
+            <p>Personalize o nome do dispositivo, a aparência, atualizações e segurança.</p>
           </div>
         </div>
 
@@ -242,6 +270,18 @@
             <button id="removePasswordBtn" class="btn-danger-ghost" type="button">Remover senha</button>
           </div>
           <p id="downloadsPathInfo" class="muted small"></p>
+        </div>
+
+        <div class="card settings-card">
+          <div class="card-title-row">
+            <h3>Versão e Atualizações</h3>
+            <span id="currentVersionBadge" class="pill">v0.2.0-beta</span>
+          </div>
+          <p id="updateStatusText" class="muted">Consulte o GitHub para saber se há um novo instalador disponível.</p>
+          <div class="row-actions">
+            <button id="checkUpdateBtn" class="btn-secondary" type="button">Verificar atualizações</button>
+            <a class="btn-ghost link-btn" href="https://github.com/Default138/localshare/releases" target="_blank" rel="noopener">Abrir Releases no GitHub</a>
+          </div>
         </div>
       </section>
     </main>
