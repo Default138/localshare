@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Versao da Release (ex: v0.2.0-beta)'
+        description: 'Versao da Release (ex: v1.0.0)'
         required: true
-        default: 'v0.2.0-beta'
+        default: 'v1.0.0'
 
 permissions:
   contents: write
@@ -43,12 +43,7 @@ jobs:
 
       - name: Compilar instalador Windows (.exe)
         shell: pwsh
-        run: |
-          if (Test-Path "icon.png") {
-            npx electron-builder --win --x64 --publish never -c.win.icon=icon.png
-          } else {
-            npx electron-builder --win --x64 --publish never
-          }
+        run: npx electron-builder --win --x64 --publish never
 
       - name: Publicar na aba Releases
         uses: softprops/action-gh-release@v2
