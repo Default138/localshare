@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LocalShare</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">LS</div>
+        <div class="brand-text">
+          <h1>LocalShare</h1>
+          <span id="hostBadge" class="badge">Rede Local</span>
+        </div>
+        <button id="themeToggleBtn" class="theme-toggle" type="button" title="Alternar entre tema claro e escuro">
+          <span class="btn-icon" id="themeIcon" aria-hidden="true"></span>
+          <span id="themeLabel">Tema Claro</span>
+        </button>
+      </div>
+
+      <nav class="nav-menu" aria-label="Navegação principal">
+        <button class="nav-btn active" data-tab="receive" type="button">
+          <span class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+              <line x1="12" y1="20" x2="12.01" y2="20"></line>
+            </svg>
+            <span>Receber</span>
+          </span>
+        </button>
+
+        <button class="nav-btn" data-tab="send" type="button">
+          <span class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 2 11 13"></path>
+              <path d="m22 2-7 20-4-9-9-4 20-7z"></path>
+            </svg>
+            <span>Enviar</span>
+          </span>
+        </button>
+
+        <button class="nav-btn" data-tab="history" type="button">
+          <span class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M12 7v5l4 2"></path>
+            </svg>
+            <span>Histórico</span>
+          </span>
+          <span id="historyCount" class="pill">0</span>
+        </button>
+
+        <button class="nav-btn" data-tab="settings" type="button">
+          <span class="nav-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>Configurações</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-dot" id="wsDot"></div>
+        <span id="wsText">Conectando...</span>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- Barra de transferência em tempo real -->
+      <section id="liveTransfer" class="live-card" hidden>
+        <div class="live-header">
+          <strong id="liveTitle">Transferindo...</strong>
+          <span id="liveStats">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="liveBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <!-- ABA RECEBER -->
+      <section id="tab-receive" class="tab-panel active">
+        <div class="page-head">
+          <div>
+            <h2>Receber e Conectar</h2>
+            <p>Escaneie o QR Code no celular conectado ao mesmo Wi-Fi.</p>
+          </div>
+          <button id="openFolderBtn" class="btn-secondary" type="button" hidden>Abrir pasta LocalShare</button>
+        </div>
+
+        <div class="receive-grid">
+          <div class="card qr-card">
+            <img id="qrImage" alt="QR Code de acesso" />
+            <div class="url-box">
+              <code id="accessUrl">Carregando...</code>
+              <button id="copyUrlBtn" class="btn-small" type="button">Copiar</button>
+            </div>
+            <div id="ipSelectorWrap" class="ip-selector" hidden>
+              <label for="ipSelect">Rede / Interface:</label>
+              <select id="ipSelect"></select>
+            </div>
+            <p id="lockNotice" class="lock-notice" hidden>🔒 Acesso protegido por senha</p>
+          </div>
+
+          <div class="card devices-card">
+            <div class="card-title-row">
+              <h3>Dispositivos conectados</h3>
+              <span id="deviceCount" class="pill">0</span>
+            </div>
+            <div id="deviceList" class="device-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA ENVIAR -->
+      <section id="tab-send" class="tab-panel">
+        <div class="page-head">
+          <div>
+            <h2>Enviar para a Rede</h2>
+            <p>Envie vários arquivos de uma vez ou compartilhe textos e links.</p>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button id="pickFilesBtn" class="quick-card" type="button">
+            <svg class="quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <strong>Selecionar Arquivos</strong>
+            <span>Fotos, vídeos, PDFs, ZIPs...</span>
+          </button>
+
+          <button id="focusTextBtn" class="quick-card" type="button">
+            <svg class="quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="17" y1="10" x2="3" y2="10"></line>
+              <line x1="21" y1="6" x2="3" y2="6"></line>
+              <line x1="21" y1="14" x2="3" y2="14"></line>
+              <line x1="17" y1="18" x2="3" y2="18"></line>
+            </svg>
+            <strong>Enviar Texto / Link</strong>
+            <span>Copie no outro aparelho</span>
+          </button>
+
+          <button id="pasteTextBtn" class="quick-card" type="button">
+            <svg class="quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            </svg>
+            <strong>Colar e Enviar</strong>
+            <span>Usa a área de transferência</span>
+          </button>
+        </div>
+
+        <input id="fileInput" type="file" multiple hidden>
+
+        <div id="dropZone" class="drop-zone">
+          <p class="drop-title">Arraste seus arquivos aqui</p>
+          <p class="drop-sub">ou clique para escolher múltiplos arquivos na rede local</p>
+        </div>
+
+        <div id="queueBox" class="card" hidden>
+          <div class="card-title-row">
+            <h3 id="queueTitle">Arquivos prontos</h3>
+            <div class="row-actions">
+              <button id="clearQueueBtn" class="btn-ghost" type="button">Limpar</button>
+              <button id="sendQueueBtn" class="btn-primary" type="button">Enviar agora</button>
+            </div>
+          </div>
+          <ul id="queueList" class="queue-list"></ul>
+        </div>
+
+        <div class="card text-share-card">
+          <h3>Compartilhar texto rápido</h3>
+          <div class="text-share-row">
+            <textarea id="quickText" rows="2" placeholder="Digite ou cole um link, senha ou anotação..."></textarea>
+            <button id="sendTextBtn" class="btn-primary" type="button">Enviar texto</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA HISTÓRICO -->
+      <section id="tab-history" class="tab-panel">
+        <div class="page-head">
+          <div>
+            <h2>Histórico de Transferências</h2>
+            <p>Baixe arquivos enviados por outros aparelhos ou copie textos compartilhados.</p>
+          </div>
+          <button id="clearHistoryBtn" class="btn-danger-ghost" type="button">Limpar lista</button>
+        </div>
+
+        <div class="search-bar">
+          <input id="historySearch" type="search" placeholder="Filtrar por nome, dispositivo ou texto...">
+        </div>
+
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <!-- ABA CONFIGURAÇÕES -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="page-head">
+          <div>
+            <h2>Configurações</h2>
+            <p>Personalize o nome do dispositivo, a aparência e a proteção por senha.</p>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <h3>Aparência</h3>
+          <p class="muted">Escolha entre o visual escuro e o tema claro minimalista.</p>
+          <div>
+            <button id="settingsThemeBtn" class="btn-secondary" type="button">Alternar tema</button>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <h3>Identificação</h3>
+          <label class="field">
+            <span>Nome deste dispositivo na rede</span>
+            <input id="myDeviceName" type="text" maxlength="40" placeholder="Ex.: PC Sala ou Celular João">
+          </label>
+          <div>
+            <button id="saveMyNameBtn" class="btn-secondary" type="button">Salvar meu nome</button>
+          </div>
+        </div>
+
+        <div id="hostSettingsCard" class="card settings-card" hidden>
+          <h3>Segurança do Servidor (PC Principal)</h3>
+          <p class="muted">Defina uma senha para impedir que outras pessoas no mesmo Wi-Fi acessem seus arquivos. Deixe em branco para acesso livre.</p>
+          <label class="field">
+            <span>Senha / PIN de proteção</span>
+            <input id="hostPassword" type="password" placeholder="Deixe vazio para desativar">
+          </label>
+          <div class="row-actions">
+            <button id="saveHostSettingsBtn" class="btn-primary" type="button">Salvar senha</button>
+            <button id="removePasswordBtn" class="btn-danger-ghost" type="button">Remover senha</button>
+          </div>
+          <p id="downloadsPathInfo" class="muted small"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL DE SENHA -->
+  <div id="authModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <h2>Acesso protegido</h2>
+      <p>Digite a senha configurada no computador para entrar no LocalShare.</p>
+      <input id="authPasswordInput" type="password" placeholder="Senha ou PIN">
+      <p id="authError" class="error-text"></p>
+      <button id="authSubmitBtn" class="btn-primary full" type="button">Entrar</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

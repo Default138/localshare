@@ -1,0 +1,52 @@
+name: Gerar Instalador (.exe)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versao da Release (ex: v0.1.0-beta)'
+        required: true
+        default: 'v0.1.0-beta'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Baixar codigo do repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Sincronizar versao do pacote
+        shell: pwsh
+        run: |
+          $ver = "${{ inputs.version }}".TrimStart('v')
+          if ($ver -match '^\d+\.\d+\.\d+') {
+            npm version $ver --no-git-tag-version --allow-same-version
+          }
+
+      - name: Compilar instalador Windows (.exe)
+        shell: pwsh
+        run: |
+          if (Test-Path "icon.png") {
+            npx electron-builder --win --x64 --publish never -c.win.icon=icon.png
+          } else {
+            npx electron-builder --win --x64 --publish never
+          }
+
+      - name: Publicar na aba Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}
+          name: LocalShare ${{ inputs.version }}
+          prerelease: ${{ contains(inputs.version, 'beta') || contains(inputs.version, 'alpha') }}
+          files: dist/LocalShare-Setup*.exe
