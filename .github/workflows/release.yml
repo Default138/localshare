@@ -1,4 +1,4 @@
-name: Gerar Instalador (.exe)
+name: Gerar Instaladores (Win, Linux e APK)
 
 on:
   workflow_dispatch:
@@ -15,10 +15,10 @@ jobs:
   build-windows:
     runs-on: windows-latest
     steps:
-      - name: Baixar codigo do repositorio
+      - name: Baixar codigo
         uses: actions/checkout@v4
 
-      - name: Configurar Node.js 20 LTS
+      - name: Configurar Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -26,14 +26,14 @@ jobs:
       - name: Instalar dependencias
         run: npm install
 
-      - name: Gerar icone oficial (icon.png)
+      - name: Gerar icone (icon.png)
         shell: pwsh
         run: |
           if (-not (Test-Path "icon.png") -and (Test-Path "generate-icon.js")) {
             node generate-icon.js
           }
 
-      - name: Sincronizar versao do pacote
+      - name: Sincronizar versao
         shell: pwsh
         run: |
           $ver = "${{ inputs.version }}".TrimStart('v')
@@ -41,9 +41,95 @@ jobs:
             npm version $ver --no-git-tag-version --allow-same-version
           }
 
-      - name: Compilar instalador Windows (.exe)
+      - name: Compilar Windows (.exe)
         shell: pwsh
         run: npx electron-builder --win --x64 --publish never
+
+      - name: Enviar artefato Windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: win-installer
+          path: dist/LocalShare-Setup*.exe
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Gerar icone (icon.png)
+        run: |
+          if [ ! -f "icon.png" ] && [ -f "generate-icon.js" ]; then
+            node generate-icon.js
+          fi
+
+      - name: Sincronizar versao
+        run: |
+          VER="${{ inputs.version }}"
+          VER="${VER#v}"
+          if echo "$VER" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+'; then
+            npm version "$VER" --no-git-tag-version --allow-same-version
+          fi
+
+      - name: Compilar Linux (.AppImage)
+        run: npx electron-builder --linux AppImage --x64 --publish never
+
+      - name: Enviar artefato Linux
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: dist/LocalShare*.AppImage
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Compilar APK (se pasta android existir)
+        run: |
+          if [ -f "android/gradlew" ]; then
+            chmod +x android/gradlew
+            cd android
+            ./gradlew assembleDebug --no-daemon
+            mkdir -p ../dist-android
+            cp app/build/outputs/apk/debug/app-debug.apk ../dist-android/LocalShare-${{ inputs.version }}.apk
+          else
+            echo "Pasta android/ ainda nao criada; pulando APK neste build."
+          fi
+
+      - name: Enviar artefato Android
+        if: hashFiles('android/gradlew') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: dist-android/LocalShare-*.apk
+
+  publish-release:
+    needs: [build-windows, build-linux, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar todos os artefatos
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
 
       - name: Publicar na aba Releases
         uses: softprops/action-gh-release@v2
@@ -51,4 +137,7 @@ jobs:
           tag_name: ${{ inputs.version }}
           name: LocalShare ${{ inputs.version }}
           prerelease: ${{ contains(inputs.version, 'beta') || contains(inputs.version, 'alpha') }}
-          files: dist/LocalShare-Setup*.exe
+          files: |
+            artifacts/**/*.exe
+            artifacts/**/*.AppImage
+            artifacts/**/*.apk

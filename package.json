@@ -1,6 +1,6 @@
 {
   "name": "localshare",
-  "version": "0.2.0-beta",
+  "version": "1.0.0",
   "description": "Compartilhamento de arquivos na rede local sem nuvem",
   "author": "Default138",
   "repository": {
@@ -30,6 +30,7 @@
     "files": [
       "**/*",
       "!.data/**/*",
+      "!android/**/*",
       "!generate-icon.js"
     ],
     "win": {
@@ -43,6 +44,14 @@
         }
       ],
       "artifactName": "LocalShare-Setup-${version}.${ext}"
+    },
+    "linux": {
+      "icon": "icon.png",
+      "target": [
+        "AppImage"
+      ],
+      "category": "Network",
+      "artifactName": "LocalShare-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
